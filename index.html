@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Satellite Collision Risk Prediction</title>
+    <style>
+        /* 样式代码保持不变 */
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 20px; background: #f4f7f6; }
+        h1 { color: #2c3e50; }
+        .container { max-width: 800px; margin: auto; background: #ffffff; padding: 25px 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .form-group { margin-bottom: 15px; }
+        fieldset { border: 1px solid #ddd; border-radius: 8px; padding: 20px; }
+        legend { font-weight: bold; font-size: 1.1em; color: #34495e; padding: 0 10px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; color: #555; }
+        input[type="number"], select { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; }
+        .radio-group label { display: inline-block; margin-right: 15px; font-weight: normal; }
+        .btn-submit { background: #007bff; color: white; padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; transition: background 0.3s ease; }
+        .btn-submit:hover { background: #0056b3; }
+        .result { margin-top: 30px; padding: 20px; border-radius: 8px; font-size: 1.1em; }
+        .result-high { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .result-low { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛰️ Satellite Collision Risk Prediction System</h1>
+        <p>Please input the 10 key features below and click "Predict".</p>
+
+        <form action="/predict" method="POST">
+            <div class="form-grid">
+                <fieldset>
+                    <legend><h3>Satellite 1 (SAT 1)</h3></legend>
+                    <div class="form-group">
+                        <label for="SAT1_INCLINATION">Inclination (degrees)</label>
+                        <input type="number" id="SAT1_INCLINATION" name="SAT1_INCLINATION" 
+                               value="{% if form_data %}{{ form_data.SAT1_INCLINATION }}{% else %}98.60{% endif %}" 
+                               step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Is it Debris?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT1_OBJECT_TYPE_DEBRIS" value="0" 
+                                {% if not form_data or form_data.SAT1_OBJECT_TYPE_DEBRIS == 0 %}checked{% endif %}> No (0)</label>
+                            
+                            <label><input type="radio" name="SAT1_OBJECT_TYPE_DEBRIS" value="1" 
+                                {% if form_data and form_data.SAT1_OBJECT_TYPE_DEBRIS == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Is RCS LARGE?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT1_RCS_LARGE" value="0" 
+                                {% if not form_data or form_data.SAT1_RCS_LARGE == 0 %}checked{% endif %}> No (0)</label>
+                            <label><input type="radio" name="SAT1_RCS_LARGE" value="1" 
+                                {% if form_data and form_data.SAT1_RCS_LARGE == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Is RCS SMALL?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT1_RCS_SMALL" value="0" 
+                                {% if form_data and form_data.SAT1_RCS_SMALL == 0 %}checked{% endif %}> No (0)</label>
+                            <label><input type="radio" name="SAT1_RCS_SMALL" value="1" 
+                                {% if not form_data or form_data.SAT1_RCS_SMALL == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend><h3>Satellite 2 (SAT 2)</h3></legend>
+                    <div class="form-group">
+                        <label for="SAT2_INCLINATION">Inclination (degrees)</label>
+                        <input type="number" id="SAT2_INCLINATION" name="SAT2_INCLINATION" 
+                               value="{% if form_data %}{{ form_data.SAT2_INCLINATION }}{% else %}82.50{% endif %}" 
+                               step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="SAT2_PERIOD">Period (minutes)</label>
+                        <input type="number" id="SAT2_PERIOD" name="SAT2_PERIOD" 
+                               value="{% if form_data %}{{ form_data.SAT2_PERIOD }}{% else %}95.30{% endif %}" 
+                               step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Is Country CIS?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT2_COUNTRY_CIS" value="0" 
+                                {% if not form_data or form_data.SAT2_COUNTRY_CIS == 0 %}checked{% endif %}> No (0)</label>
+                            <label><input type="radio" name="SAT2_COUNTRY_CIS" value="1" 
+                                {% if form_data and form_data.SAT2_COUNTRY_CIS == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Is Country UNKNOWN?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT2_COUNTRY_UNKNOWN" value="0" 
+                                {% if not form_data or form_data.SAT2_COUNTRY_UNKNOWN == 0 %}checked{% endif %}> No (0)</label>
+                            <label><input type="radio" name="SAT2_COUNTRY_UNKNOWN" value="1" 
+                                {% if form_data and form_data.SAT2_COUNTRY_UNKNOWN == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Is RCS LARGE?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT2_RCS_LARGE" value="0" 
+                                {% if not form_data or form_data.SAT2_RCS_LARGE == 0 %}checked{% endif %}> No (0)</label>
+                            <label><input type="radio" name="SAT2_RCS_LARGE" value="1" 
+                                {% if form_data and form_data.SAT2_RCS_LARGE == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Is RCS SMALL?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="SAT2_RCS_SMALL" value="0" 
+                                {% if not form_data or form_data.SAT2_RCS_SMALL == 0 %}checked{% endif %}> No (0)</label>
+                            <label><input type="radio" name="SAT2_RCS_SMALL" value="1" 
+                                {% if form_data and form_data.SAT2_RCS_SMALL == 1 %}checked{% endif %}> Yes (1)</label>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+            <button type="submit" class="btn-submit">🚀 Predict Risk</button>
+        </form>
+
+        {% if prediction_result is defined %}
+            <h2>📊 Prediction Result</h2>
+            {% if prediction_result == 1 %}
+                <div class="result result-high">
+                    <strong>Prediction: High Risk Event</strong>
+                    <p>Predicted Probability of High Risk: <strong>{{ probability_result }}</strong></p>
+                </div>
+            {% else %}
+                <div class="result result-low">
+                    <strong>Prediction: Low Risk Event</strong>
+                    <p>Predicted Probability of High Risk: <strong>{{ probability_result }}</strong></p>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</body>
+</html>
